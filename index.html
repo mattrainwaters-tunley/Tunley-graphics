@@ -203,6 +203,7 @@
         <label>Which fixture</label>
         <select id="ovTarget"></select>
       </div>
+      <div style="margin-bottom:8px"><input type="text" id="ovTeam" placeholder="Tunley team name, e.g. Tunley Athletic Over 35s"></div>
       <div class="row">
         <div><input type="text" id="ovOpp" placeholder="Opponent"></div>
         <div><input type="text" id="ovVenue" placeholder="Ground"></div>
@@ -408,7 +409,10 @@ let FIXTURES = FALLBACK_FIXTURES.slice();
 function teamNames(team){
   if(team==="Reserves") return {long:"TUNLEY RESERVES",     short:"TUNLEY RESERVES", title:"TUNLEY ATHLETIC RESERVES"};
   if(team==="U18s")     return {long:"TUNLEY ATHLETIC U18", short:"TUNLEY U18",      title:"TUNLEY ATHLETIC U18S"};
-  return                       {long:"TUNLEY ATHLETIC",     short:"TUNLEY",          title:"TUNLEY ATHLETIC FIRSTS"};
+  if(team==="Firsts" || !team) return {long:"TUNLEY ATHLETIC", short:"TUNLEY",     title:"TUNLEY ATHLETIC FIRSTS"};
+  // any other name was typed in by hand (e.g. Tunley Athletic Over 35s): show it as written
+  const u=String(team).trim().toUpperCase();
+  return {long:u, short:u, title:u};
 }
 
 /* ---- state ---- */
@@ -847,8 +851,8 @@ function drawSquadScrim(){
    Blank fields use the fixture. Anything typed here changes the graphic
    only, never the database, and clears when you pick a different game. */
 const OV=[{},{},{}];
-const OV_TEXT=[["ovOpp","opp"],["ovVenue","venue"],["ovDate","date"],["ovTime","time"]];
-const OV_NAMES={opp:"opponent",venue:"ground",date:"date",time:"kick off",ha:"home or away"};
+const OV_TEXT=[["ovTeam","team"],["ovOpp","opp"],["ovVenue","venue"],["ovDate","date"],["ovTime","time"]];
+const OV_NAMES={team:"Tunley team",opp:"opponent",venue:"ground",date:"date",time:"kick off",ha:"home or away"};
 
 function adjustOn(){ const c=document.getElementById("adjustOn"); return !!(c&&c.checked); }
 
@@ -857,6 +861,7 @@ function applyOv(f,i){
   const o=OV[i]||{};
   if(!Object.keys(o).length) return f;
   const g=f.slice();
+  if(o.team)  g[0]=o.team;
   if(o.opp)   g[3]=o.opp;
   if(o.date)  g[1]=o.date;
   if(o.time)  g[2]=o.time;
@@ -925,7 +930,14 @@ function ovFromFields(){
   const ha=document.getElementById("ovHA");
   if(ha && ha.value) o.ha=ha.value;
   OV[ovTargetIndex()]=o;
-  ovToFields();
+  // only refresh the green outlines here: writing the trimmed text back into
+  // the box while someone is typing would swallow the space between words
+  OV_TEXT.forEach(p=>{
+    const e=document.getElementById(p[0]);
+    if(e) e.style.borderColor = o[p[1]] ? "#4CAF72" : "";
+  });
+  if(ha) ha.style.borderColor = o.ha ? "#4CAF72" : "";
+  ovNote();
 }
 
 function ovNote(){
@@ -992,7 +1004,7 @@ function fillUpcoming(){
 function renderUpcoming(){
   const rows=upcomingRows();
   const maxW=W-M*2;
-  const tag=t=> t==="Reserves"?"RESERVES" : t==="U18s"?"U18S" : "FIRSTS";
+  const tag=t=> t==="Reserves"?"RESERVES" : t==="U18s"?"U18S" : (t==="Firsts"||!t)?"FIRSTS" : String(t).trim().toUpperCase();
 
   ctx.clearRect(0,0,W,H);
 
@@ -1588,7 +1600,7 @@ function renderDouble(){
   const isFull = state==="full";
   const maxW=W-M*2;
   const same = a[1]===b[1];
-  const tag=t=> t==="Reserves"?"RESERVES" : t==="U18s"?"U18S" : "FIRSTS";
+  const tag=t=> t==="Reserves"?"RESERVES" : t==="U18s"?"U18S" : (t==="Firsts"||!t)?"FIRSTS" : String(t).trim().toUpperCase();
 
   const scoresFor=f=> f===a
     ? [(document.getElementById('ts').value||"0").trim(),(document.getElementById('os').value||"0").trim()]
