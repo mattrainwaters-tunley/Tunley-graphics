@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tunley Athletic — results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:#14161a;color:#e6eaef;
+    font-family:'Barlow Condensed',system-ui,sans-serif;
+    padding:26px 18px 80px;
+  }
+  .wrap{max-width:620px;margin:0 auto}
+  h1{font-size:30px;font-weight:700;letter-spacing:.04em}
+  h2{font-size:22px;font-weight:700;letter-spacing:.03em;margin-bottom:4px}
+  .sub{font-size:17px;color:#79828d;margin:4px 0 22px}
+
+  label{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+        color:#7f8a95;margin:0 0 5px}
+  input,select{
+    width:100%;background:#1e2229;border:1px solid #333a44;color:#e6eaef;
+    border-radius:7px;padding:10px 11px;font-size:17px;min-width:0;
+    font-family:'Barlow Condensed',sans-serif;
+  }
+  input:focus,select:focus{outline:2px solid #4CAF72;outline-offset:1px;border-color:transparent}
+
+  button{
+    background:#4CAF72;color:#06210f;border:0;border-radius:8px;
+    padding:12px 20px;font-size:17px;font-weight:700;letter-spacing:.11em;
+    text-transform:uppercase;cursor:pointer;font-family:inherit;
+  }
+  button:hover{background:#5cc281}
+  button:disabled{background:#2a3138;color:#5d6670;cursor:not-allowed}
+  button.ghost{background:transparent;color:#aeb7c1;border:1px solid #333a44;font-weight:600}
+  button.ghost:hover{background:#1e2229;color:#e6eaef}
+  button:focus-visible{outline:2px solid #e6eaef;outline-offset:2px}
+
+  .card{background:#191d23;border:1px solid #262c34;border-radius:11px;padding:16px;margin-bottom:12px}
+  .tag{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+       color:#4CAF72;font-weight:600;margin-bottom:6px}
+  .tag.need{color:#E0B54A}
+
+  .teams{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 18px}
+  .teams button{
+    background:#1e2229;border:1px solid #333a44;color:#aeb7c1;
+    padding:8px 15px;font-size:14px;letter-spacing:.09em;font-weight:600;
+  }
+  .teams button[aria-pressed="true"]{background:#4CAF72;border-color:#4CAF72;color:#06210f}
+
+  .game{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;
+        background:#191d23;border:1px solid #262c34;border-radius:11px;padding:14px 16px;margin-bottom:10px;
+        color:#e6eaef;text-align:left;text-transform:none;letter-spacing:.02em;font-weight:600}
+  .game:hover{background:#1e2229}
+  .game .opp{font-size:19px}
+  .game .when{font-size:15px;color:#79828d;font-weight:500}
+  .pill{grid-row:1/span 2;grid-column:2;font-size:14px;font-weight:700;letter-spacing:.08em;
+        padding:4px 10px;border-radius:99px;background:#3a2f12;color:#E0B54A}
+  .pill.done{background:#173322;color:#4CAF72}
+
+  .scoreline{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:10px}
+  .side{display:grid;gap:8px;justify-items:center;text-align:center;min-width:0}
+  .side .name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:44px;height:44px;padding:0;font-size:24px;letter-spacing:0;background:#1e2229;color:#4CAF72;border:1px solid #333a44}
+  .stepper output{font-size:40px;font-weight:700;min-width:1.4ch;text-align:center;font-variant-numeric:tabular-nums}
+  .dash{font-size:30px;color:#79828d}
+
+  .scorer{display:grid;grid-template-columns:1fr 78px 44px;gap:8px;align-items:center;margin-bottom:8px}
+  .scorer .x{width:44px;height:44px;padding:0;font-size:20px;letter-spacing:0;background:#1e2229;color:#aeb7c1;border:1px solid #333a44}
+  .scorer .other{grid-column:1/-1}
+  .pens{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .check{display:flex;gap:10px;align-items:center;font-size:18px;text-transform:none;letter-spacing:0;color:#e6eaef;margin:0}
+  .check input{width:22px;height:22px;accent-color:#4CAF72}
+
+  .row{display:flex;gap:11px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .msg{font-size:16px;color:#79828d}
+  .msg.ok{color:#4CAF72}
+  .msg.bad{color:#E0736A}
+  .warn{background:#3a2f12;color:#E0B54A;border-radius:8px;padding:9px 12px;font-size:16px;margin-top:8px}
+  .note{font-size:15px;color:#69727c;line-height:1.55;margin-top:10px}
+  .signin{max-width:400px}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .newname{display:grid;gap:8px}
+  .newname .who{font-size:18px;font-weight:700}
+  .newname .row{margin-top:0}
+  .newname select{flex:1 1 200px;width:auto}
+
+  @media (max-width:640px){ h1{font-size:25px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Results</h1>
+  <div class="sub">Enter the final score and Tunley scorers. The app, the website and the graphic maker all read from here.</div>
+
+  <div class="msg" id="boot">Starting…</div>
+
+  <!-- signed out -->
+  <div id="signinBox" class="signin" style="display:none">
+    <div class="card">
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <div class="row">
+        <button id="signin">Email me a link</button>
+      </div>
+      <div class="msg" id="signinMsg" style="margin-top:10px"></div>
+      <div class="note">No password. You get a one time link by email that signs you in on this device.
+      Coaches can enter results for their own team. Club admins can enter any team.</div>
+    </div>
+  </div>
+
+  <!-- signed in -->
+  <div id="app" style="display:none">
+    <div class="bar">
+      <span class="msg" id="who"></span>
+      <button class="ghost" id="signout">Sign out</button>
+    </div>
+    <div id="names"></div>
+    <div class="teams" id="teams"></div>
+    <div id="view"></div>
+    <div class="msg" id="viewMsg"></div>
+  </div>
+
+</div>
+
+<script>
+/* No outside libraries, same as the fixture editor. Plain fetch against
+   Supabase's own web endpoints. Saving goes through save_match_result, which
+   checks the signed in person may enter results for that team and keeps a
+   before and after copy of every save. */
+const SUPABASE_URL="https://gxbvuqtjkpynbhjqggxg.supabase.co";
+const SUPABASE_KEY="sb_publishable_UOFrYxeVOGnMMdCtijIPVA_ZCZ2Q1nt";
+const PAGE_URL=location.href.split('#')[0].split('?')[0];
+const STORE="tunley-fixture-session";   // shared with the fixture editor
+const TZ="Europe/London";
+const OWN="__own_goal__", OTHER="__new_name__";
+
+let session=null, ACCESS={admin:false,teams:[]}, team=null;
+let MATCHES=[], PLAYERS={}, form=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(el,kind,text){ el.className="msg"+(kind?" "+kind:""); el.textContent=text; }
+function boot(kind,text){ const b=$('boot'); say(b,kind,text); b.style.display=text?"block":"none"; }
+window.addEventListener('error',e=>boot("bad","Something went wrong: "+(e.message||e)));
+
+/* ---- time: everything shown in British time ---- */
+function londonParts(iso){
+  const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',
+    day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  const p={}; f.formatToParts(new Date(iso)).forEach(x=>p[x.type]=x.value);
+  return {date:p.year+"-"+p.month+"-"+p.day, time:p.hour+":"+p.minute};
+}
+const DAY=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MON=["Jan","Feb","Mar","Apr","May","June","July","Aug","Sept","Oct","Nov","Dec"];
+function pretty(iso){
+  const p=londonParts(iso); const [y,m,d]=p.date.split("-").map(Number);
+  return DAY[new Date(Date.UTC(y,m-1,d,12)).getUTCDay()]+" "+d+" "+MON[m-1];
+}
+
+/* ---- session, kept in this browser (same as the fixture editor) ---- */
+function loadSession(){ try{ const raw=localStorage.getItem(STORE); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+function saveSession(s){ session=s; try{ s?localStorage.setItem(STORE,JSON.stringify(s)):localStorage.removeItem(STORE); }catch(e){} }
+function claims(tok){
+  try{ const body=tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+       return JSON.parse(decodeURIComponent(escape(atob(body)))); }catch(e){ return {}; }
+}
+const emailFromToken=tok=>claims(tok).email||"";
+function expired(s){
+  if(!s||!s.access_token) return true;
+  const exp=claims(s.access_token).exp;
+  return exp ? (exp*1000) < Date.now()+30000 : false;
+}
+function sessionFromUrl(){
+  const h=location.hash.startsWith('#')?location.hash.slice(1):"";
+  if(!h) return null;
+  const q=new URLSearchParams(h); const at=q.get('access_token');
+  if(!at) return null;
+  return {access_token:at, refresh_token:q.get('refresh_token')||"", email:emailFromToken(at)};
+}
+function errorFromUrl(){
+  const h=location.hash.startsWith('#')?location.hash.slice(1):"";
+  const q=new URLSearchParams(h||location.search.slice(1));
+  return q.get('error_description')||q.get('error')||null;
+}
+async function refreshSession(){
+  if(!session||!session.refresh_token) return false;
+  try{
+    const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
+      method:"POST", headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({refresh_token:session.refresh_token})});
+    if(!r.ok) return false;
+    const d=await r.json(); if(!d.access_token) return false;
+    saveSession({access_token:d.access_token, refresh_token:d.refresh_token||session.refresh_token,
+                 email:emailFromToken(d.access_token)});
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---- talking to Supabase ---- */
+function headers(json){
+  const h={apikey:SUPABASE_KEY};
+  if(session&&session.access_token) h.Authorization="Bearer "+session.access_token;
+  if(json) h["Content-Type"]="application/json";
+  return h;
+}
+async function api(path,opts){
+  const r=await fetch(SUPABASE_URL+path,opts);
+  let body=null; try{ body=await r.json(); }catch(e){}
+  if(!r.ok){
+    const m=(body&&(body.message||body.error_description||body.error||body.msg))||("HTTP "+r.status);
+    throw new Error(m);
+  }
+  return body;
+}
+async function rpc(name,args){
+  if(expired(session)) await refreshSession();
+  return api("/rest/v1/rpc/"+name,{method:"POST",headers:headers(true),body:JSON.stringify(args||{})});
+}
+const friendly=m=>/JWT|token|sign in again/i.test(m)?"Your sign in has expired. Sign out and get a fresh link.":m;
+
+/* ---- sign in ---- */
+$('signin').onclick=async()=>{
+  const msg=$('signinMsg'), btn=$('signin');
+  const email=$('email').value.trim();
+  if(!email){ say(msg,"bad","Put your email in first."); return; }
+  say(msg,"","Sending…"); btn.disabled=true;
+  try{
+    await api("/auth/v1/otp?redirect_to="+encodeURIComponent(PAGE_URL),{
+      method:"POST", headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({email, create_user:false})});
+    say(msg,"ok","Link sent. Open the email on this device and tap the link.");
+  }catch(e){
+    say(msg,"bad", /signup|not.*(allowed|found)/i.test(e.message)
+      ? "That email is not set up to enter results. Ask Matthew." : e.message);
+  }
+  btn.disabled=false;
+};
+$('email').addEventListener('keydown',e=>{ if(e.key==="Enter") $('signin').click(); });
+$('signout').onclick=()=>{ saveSession(null); show(); };
+
+/* ---- screens ---- */
+async function show(){
+  const inApp=!!(session&&session.access_token);
+  $('signinBox').style.display=inApp?"none":"block";
+  $('app').style.display=inApp?"block":"none";
+  if(!inApp) return;
+  say($('who'),"","Signed in as "+(session.email||"club member"));
+  say($('viewMsg'),"","Loading…"); $('view').innerHTML="";
+  try{
+    ACCESS=await rpc("my_result_access");
+  }catch(e){ say($('viewMsg'),"bad",friendly(e.message)); return; }
+  if(!ACCESS.teams||!ACCESS.teams.length){
+    $('teams').innerHTML="";
+    say($('viewMsg'),"bad","This email is not set up to enter results yet. Ask Matthew to add you.");
+    return;
+  }
+  if(!team||ACCESS.teams.indexOf(team)<0) team=ACCESS.teams[0];
+  $('teams').innerHTML=ACCESS.teams.length>1?ACCESS.teams.map(t=>
+    `<button data-team="${esc(t)}" aria-pressed="${t===team}">${esc(t)}</button>`).join(""):"";
+  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{ team=b.dataset.team; show(); });
+  if(ACCESS.admin) loadNames();
+  await loadTeam();
+}
+
+async function loadTeam(){
+  try{
+    const [mx,px]=await Promise.all([
+      api("/rest/v1/matches?select=id,team,opponent,match_date,home_away,competition,venue,status,tunley_score,opponent_score,tunley_pens,opponent_pens&team=eq."+encodeURIComponent(team)+"&order=match_date.desc",{headers:headers()}),
+      api("/rest/v1/players?select=id,name,team,role&team=eq."+encodeURIComponent(team)+"&order=name.asc",{headers:headers()})
+    ]);
+    MATCHES=mx; PLAYERS[team]=px;
+    say($('viewMsg'),"","");
+    list();
+  }catch(e){ say($('viewMsg'),"bad","Could not load games: "+friendly(e.message)); }
+}
+
+const isOff=m=>/^(postponed|cancelled)$/i.test(m.status||"");
+const isDone=m=>(m.status||"").toLowerCase()==="completed";
+const hasStarted=m=>new Date(m.match_date)<=new Date();
+
+function list(){
+  form=null;
+  const needs=MATCHES.filter(m=>!isOff(m)&&!isDone(m)&&hasStarted(m)).reverse();
+  const next=MATCHES.filter(m=>!isOff(m)&&!isDone(m)&&!hasStarted(m)).reverse().slice(0,1);
+  const done=MATCHES.filter(isDone).slice(0,6);
+  const row=(m,pill,cls)=>`<button class="game" data-id="${m.id}">
+      <span class="opp">${m.home_away==="Home"?"v ":"at "}${esc(m.opponent)}</span>
+      <span class="pill ${cls}">${pill}</span>
+      <span class="when">${pretty(m.match_date)}, ${esc(m.competition||"")}</span></button>`;
+  let h="";
+  h+=`<span class="tag need">Needs a score</span>`;
+  h+=needs.length?needs.map(m=>row(m,"Needs score","")).join(""):`<div class="msg" style="margin-bottom:14px">Nothing waiting. Every game played so far has a score.</div>`;
+  if(next.length){ h+=`<span class="tag">Next game</span>`+next.map(m=>row(m,"Not played yet","")).join(""); }
+  if(done.length){ h+=`<span class="tag" style="margin-top:8px">Recent results (tap to fix)</span>`+done.map(m=>row(m,m.tunley_score+"-"+m.opponent_score,"done")).join(""); }
+  $('view').innerHTML=h;
+  $('view').querySelectorAll('.game').forEach(b=>b.onclick=()=>openGame(+b.dataset.id));
+}
+
+async function openGame(id){
+  say($('viewMsg'),"","Loading…");
+  try{
+    const r=await rpc("get_match_result",{p_match_id:id});
+    const m=r.match;
+    const scorers=(r.goals||[]).map(g=>({kind:"player",player_id:g.player_id,minute:g.minute==null?"":String(g.minute),assist_player_id:g.assist_player_id}))
+      .concat((r.extras||[]).map(x=>({kind:x.kind==="own_goal"?"own":"other",name:x.name||"",minute:x.minute==null?"":String(x.minute)})));
+    form={m, us:m.tunley_score==null?0:m.tunley_score, them:m.opponent_score==null?0:m.opponent_score,
+          pens:m.tunley_pens!=null, pUs:m.tunley_pens==null?"":String(m.tunley_pens), pThem:m.opponent_pens==null?"":String(m.opponent_pens),
+          scorers};
+    say($('viewMsg'),"","");
+    draw();
+    window.scrollTo(0,0);
+  }catch(e){ say($('viewMsg'),"bad",friendly(e.message)); }
+}
+
+function squadOptions(sel){
+  const ps=(PLAYERS[team]||[]).filter(p=>!p.role||p.id===sel.player_id);
+  let o=`<option value="">Pick a player</option>`;
+  o+=ps.map(p=>`<option value="${p.id}"${sel.kind==="player"&&p.id===sel.player_id?" selected":""}>${esc(p.name)}</option>`).join("");
+  o+=`<option value="${OWN}"${sel.kind==="own"?" selected":""}>Own goal (theirs)</option>`;
+  o+=`<option value="${OTHER}"${sel.kind==="other"?" selected":""}>Someone not on the list</option>`;
+  return o;
+}
+
+function draw(){
+  const f=form, m=f.m, tun="Tunley "+m.team;
+  const home=m.home_away==="Home";
+  const left=home?tun:m.opponent, right=home?m.opponent:tun;
+  const lk=home?"us":"them", rk=home?"them":"us";
+  const isCup=(m.competition||"League")!=="League";
+  const side=(name,key)=>`<div class="side"><div class="name">${esc(name)}</div>
+    <div class="stepper"><button type="button" data-key="${key}" data-step="-1" aria-label="One fewer goal for ${esc(name)}">&minus;</button>
+    <output aria-live="polite">${f[key]}</output>
+    <button type="button" data-key="${key}" data-step="1" aria-label="One more goal for ${esc(name)}">+</button></div></div>`;
+
+  let h=`<div class="card">
+    <span class="tag">${esc(m.team)}, ${esc(m.competition||"")}</span>
+    <h2>${esc(left)} v ${esc(right)}</h2>
+    <div class="msg">${pretty(m.match_date)}, ${londonParts(m.match_date).time}${m.venue?", "+esc(m.venue):""}</div>
+    <div class="scoreline">${side(left,lk)}<span class="dash">-</span>${side(right,rk)}</div>
+  </div>`;
+
+  if(isCup){
+    h+=`<div class="card"><label class="check"><input type="checkbox" id="pens"${f.pens?" checked":""}> Went to penalties</label>`;
+    if(f.pens) h+=`<div class="pens"><div><label for="pus">Tunley pens</label><input id="pus" type="number" min="0" inputmode="numeric" value="${esc(f.pUs)}"></div>
+      <div><label for="pthem">Their pens</label><input id="pthem" type="number" min="0" inputmode="numeric" value="${esc(f.pThem)}"></div></div>`;
+    h+=`</div>`;
+  }
+
+  h+=`<div class="card"><h2>Tunley scorers</h2>`;
+  if(f.us===0){
+    h+=`<div class="msg">No Tunley goals, so no scorers needed.</div>`;
+  }else{
+    h+=`<div style="margin-top:10px">`;
+    f.scorers.forEach((s,i)=>{
+      h+=`<div class="scorer">
+        <select data-i="${i}" class="s-pick" aria-label="Scorer ${i+1}">${squadOptions(s)}</select>
+        <input data-i="${i}" class="s-min" type="number" min="1" max="130" inputmode="numeric" placeholder="Min" aria-label="Minute" value="${esc(s.minute)}">
+        <button type="button" class="x" data-i="${i}" aria-label="Remove scorer">&times;</button>
+        ${s.kind==="other"?`<div class="other"><input data-i="${i}" class="s-name" type="text" placeholder="Player's full name" aria-label="Name of player not on the list" value="${esc(s.name)}" autocomplete="off">
+          <div class="note" style="margin-top:4px">Matthew checks the name and adds them to the squad.</div></div>`:""}
+      </div>`;
+    });
+    h+=`</div>`;
+    if(f.scorers.length<f.us) h+=`<button type="button" class="ghost" id="add">+ Add scorer</button>`;
+    h+=`<div class="note">Minute is optional. Use the minute in progress, so a goal at 6:36 is 7.</div>`;
+    if(f.scorers.length!==f.us) h+=`<div class="warn">Tunley scored ${f.us}, and ${f.scorers.length} scorer${f.scorers.length===1?" is":"s are"} listed. You can still save and add the rest later.</div>`;
+  }
+  h+=`</div>`;
+
+  h+=`<div class="row"><button id="save">Save result</button><button class="ghost" id="back">Back</button></div>
+      <div class="msg" id="saveMsg" style="margin-top:10px"></div>`;
+  $('view').innerHTML=h;
+  wire();
+}
+
+function wire(){
+  const v=$('view'), f=form;
+  v.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.key; f[k]=Math.max(0,Math.min(50,f[k]+Number(b.dataset.step)));
+    if(k==="us"&&f.scorers.length>f.us) f.scorers.length=f.us;
+    draw();
+  });
+  const add=$('add'); if(add) add.onclick=()=>{ f.scorers.push({kind:"player",player_id:null,minute:""}); draw(); };
+  v.querySelectorAll('.s-pick').forEach(s=>s.onchange=()=>{
+    const row=f.scorers[+s.dataset.i], was=row.kind;
+    if(s.value===OWN){ row.kind="own"; }
+    else if(s.value===OTHER){ row.kind="other"; row.name=row.name||""; }
+    else { row.kind="player"; row.player_id=s.value?+s.value:null; }
+    if(was!==row.kind){ draw(); if(row.kind==="other"){ const n=v.querySelector('.s-name[data-i="'+s.dataset.i+'"]'); if(n) n.focus(); } }
+  });
+  v.querySelectorAll('.s-min').forEach(s=>s.oninput=()=>{ f.scorers[+s.dataset.i].minute=s.value; });
+  v.querySelectorAll('.s-name').forEach(s=>s.oninput=()=>{ f.scorers[+s.dataset.i].name=s.value; });
+  v.querySelectorAll('.x').forEach(b=>b.onclick=()=>{ f.scorers.splice(+b.dataset.i,1); draw(); });
+  const pens=$('pens'); if(pens) pens.onchange=()=>{ f.pens=pens.checked; draw(); };
+  const pus=$('pus'); if(pus) pus.oninput=()=>{ f.pUs=pus.value; };
+  const pth=$('pthem'); if(pth) pth.oninput=()=>{ f.pThem=pth.value; };
+  $('back').onclick=()=>loadTeam();
+  $('save').onclick=save;
+}
+
+async function save(){
+  const f=form, msg=$('saveMsg'), btn=$('save');
+  const bad=t=>say(msg,"bad",t);
+  const goals=[], extras=[];
+  for(const s of f.scorers){
+    const min=String(s.minute||"").trim();
+    if(min!==""&&!(/^\d+$/.test(min)&&+min>=1&&+min<=130)) return bad("Goal minutes need to be a number from 1 to 130.");
+    const minute=min===""?null:+min;
+    if(s.kind==="player"){
+      if(!s.player_id) return bad("Pick a player for every scorer, or remove the empty row.");
+      goals.push({player_id:s.player_id,minute,assist_player_id:s.assist_player_id||null});
+    }else if(s.kind==="own"){
+      extras.push({kind:"own_goal",minute});
+    }else{
+      if(!String(s.name||"").trim()) return bad("Type the name of the player who is not on the list.");
+      extras.push({kind:"new_name",name:s.name.trim(),minute});
+    }
+  }
+  let pu=null, pt=null;
+  if(f.pens){
+    if(!/^\d+$/.test(f.pUs)||!/^\d+$/.test(f.pThem)) return bad("Put in both penalty scores, or untick penalties.");
+    pu=+f.pUs; pt=+f.pThem;
+  }
+  btn.disabled=true; say(msg,"","Saving…");
+  try{
+    await rpc("save_match_result",{p_match_id:f.m.id,p_tunley_score:f.us,p_opponent_score:f.them,
+      p_tunley_pens:pu,p_opponent_pens:pt,p_goals:goals,p_extras:extras});
+    const res=f.us>f.them?"Won":f.us<f.them?"Lost":"Drew";
+    await loadTeam();
+    say($('viewMsg'),"ok",`Saved: ${res} ${f.us}-${f.them} v ${f.m.opponent}. It's on the app and website now.`);
+    if(ACCESS.admin) loadNames();
+    window.scrollTo(0,0);
+  }catch(e){ btn.disabled=false; bad(friendly(e.message)); }
+}
+
+/* ---- admin only: names typed in that aren't on the squad list ---- */
+async function loadNames(){
+  const box=$('names');
+  try{
+    const rows=await rpc("get_new_scorer_names");
+    if(!rows||!rows.length){ box.innerHTML=""; return; }
+    const needSquads=[...new Set(rows.map(r=>r.team))].filter(t=>!PLAYERS[t]);
+    await Promise.all(needSquads.map(async t=>{
+      PLAYERS[t]=await api("/rest/v1/players?select=id,name,team,role&team=eq."+encodeURIComponent(t)+"&order=name.asc",{headers:headers()});
+    }));
+    box.innerHTML=`<div class="card"><span class="tag need">New names to check</span>`+rows.map(r=>`
+      <div class="newname" data-id="${r.id}" style="margin-top:10px">
+        <div class="who">${esc(r.name)}${r.minute?" "+r.minute+"'":""}</div>
+        <div class="msg">${esc(r.team)} v ${esc(r.opponent)}, ${pretty(r.match_date)}</div>
+        <div class="row">
+          <select class="n-pick" aria-label="Who is ${esc(r.name)}?">
+            <option value="">Add as a new player</option>
+            ${(PLAYERS[r.team]||[]).filter(p=>!p.role).map(p=>`<option value="${p.id}">Same as ${esc(p.name)}</option>`).join("")}
+          </select>
+          <button class="n-go">Credit goal</button>
+        </div>
+        <div class="msg n-msg"></div>
+      </div>`).join("")+`</div>`;
+    box.querySelectorAll('.newname').forEach(el=>{
+      el.querySelector('.n-go').onclick=async()=>{
+        const btn=el.querySelector('.n-go'), m=el.querySelector('.n-msg'), v=el.querySelector('.n-pick').value;
+        btn.disabled=true; say(m,"","Saving…");
+        try{
+          await rpc("resolve_new_scorer",{p_extra_id:+el.dataset.id,p_player_id:v?+v:null});
+          delete PLAYERS[team]; await loadTeam(); loadNames();
+        }catch(e){ btn.disabled=false; say(m,"bad",friendly(e.message)); }
+      };
+    });
+  }catch(e){ box.innerHTML=""; }
+}
+
+/* ---- start ---- */
+(function start(){
+  const err=errorFromUrl();
+  const fromLink=sessionFromUrl();
+  if(fromLink){ saveSession(fromLink); history.replaceState({},"",PAGE_URL); }
+  else{ session=loadSession(); }
+  boot("","");
+  if(err) say($('signinMsg'),"bad",decodeURIComponent(String(err).replace(/\+/g," ")));
+  show();
+})();
+</script>
+</body>
+</html>
