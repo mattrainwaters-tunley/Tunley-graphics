@@ -193,7 +193,11 @@ Deno.serve(async (req) => {
   const note = typeof body.note === 'string' ? body.note.trim().slice(0, 300) : '';
   const factsOnly = body.factsOnly === true;
 
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  // Reads use the public key: everything read here is already public on the
+  // club's pages (and the service role has no read grant on venues).
+  // The service role is only for the private blurb_log table.
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
   const [mq, sq] = await Promise.all([
     db.from('matches')
@@ -276,7 +280,7 @@ Deno.serve(async (req) => {
   // daily cap, so an open link can't run up a bill
   const limit = Number(Deno.env.get('BLURB_DAILY_LIMIT') ?? 40);
   const since = new Date(Date.now() - 86400000).toISOString();
-  const { count } = await db.from('blurb_log').select('id', { count: 'exact', head: true }).gte('created_at', since);
+  const { count } = await admin.from('blurb_log').select('id', { count: 'exact', head: true }).gte('created_at', since);
   if ((count ?? 0) >= limit) {
     return json({ blurb: null, facts, prompt, matches, reason: 'daily_limit',
       message: `The blurb writer has hit its limit of ${limit} for today. Copy the prompt into Claude instead.` });
@@ -295,7 +299,7 @@ Deno.serve(async (req) => {
     } as never);
     const text = (res.content as { type: string; text?: string }[])
       .filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
-    await db.from('blurb_log').insert({
+    await admin.from('blurb_log').insert({
       date_from: from, date_to: to, model: res.model,
       input_tokens: res.usage?.input_tokens ?? null, output_tokens: res.usage?.output_tokens ?? null,
     });
