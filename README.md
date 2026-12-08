@@ -16,4 +16,6 @@ Setup (once):
 3. Add the secret `ANTHROPIC_API_KEY` in Supabase (Edge Functions > Secrets).
    Optional: `BLURB_DAILY_LIMIT` (default 40 a day).
 
-Without the key, the box still shows the facts and a prompt you can paste into Claude.
+Free mode: with no key, no credit left, an API error, or the daily limit used up,
+the box shows the facts and a prompt anyone can paste into their own Claude.
+Removing the key later costs the club nothing and nothing breaks.

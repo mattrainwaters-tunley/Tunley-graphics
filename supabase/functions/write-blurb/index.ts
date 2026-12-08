@@ -20,8 +20,10 @@
 
    Returns { blurb, facts, prompt, matches, model } or { error }.
 
-   Secrets: ANTHROPIC_API_KEY. Without it the function still returns the facts
-   and a ready-made prompt (blurb: null, reason: "no_key").
+   Secrets: ANTHROPIC_API_KEY. Free mode: with no key, out of credit, any API
+   error, or the daily limit hit, it still returns the facts and a ready-made
+   prompt anyone can paste into their own Claude (blurb: null, reason says why).
+   So removing the key later costs nothing and nothing breaks.
    Optional: BLURB_DAILY_LIMIT (default 40 Claude calls per 24 hours, counted
    in the blurb_log table) so an open link can't run up a bill.
 
@@ -304,6 +306,8 @@ Deno.serve(async (req) => {
     const blurb = text.replace(/Up the Tunley!?/gi, 'Up the Tun!');
     return json({ blurb, facts, prompt, matches, model: res.model });
   } catch (e) {
-    return json({ blurb: null, facts, prompt, matches, reason: 'api_error', message: String((e as Error).message ?? e) }, 502);
+    // No credit, bad key, Anthropic down: fall back to free mode rather than break.
+    console.log('claude call failed:', String((e as Error).message ?? e));
+    return json({ blurb: null, facts, prompt, matches, reason: 'api_error' });
   }
 });

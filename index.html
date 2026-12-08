@@ -2334,12 +2334,15 @@ loadFixtures();
         text.value=j.blurb; out.style.display="block"; say("");
       }else{
         out.style.display="none";
-        const why={
-          no_matches: j.message || "No Tunley games in those dates.",
-          no_key: "The writer isn't switched on yet. Open “Facts it used” and copy the prompt into Claude.",
-          daily_limit: j.message,
-        }[j.reason] || j.message || j.error || "Something went wrong. Try again in a minute.";
-        say(why);
+        if(j.prompt){
+          /* free mode: no API key, out of credit, or today's limit used up */
+          const why = j.reason==="daily_limit" ? "Today's automatic blurbs are used up. "
+                    : j.reason==="no_text" ? "Claude didn't write one this time. " : "";
+          say(why+"Tap “Copy as a prompt for Claude” below, then paste it into Claude (claude.ai) and it will write the blurb.",true);
+          factsWrap.open=true;
+        }else{
+          say(j.message || j.error || "Something went wrong. Try again in a minute.");
+        }
       }
     }catch(e){
       say("Couldn't reach the blurb writer. Check your connection and try again.");
