@@ -324,6 +324,39 @@ George Rowe"></textarea>
   <div class="hint">On a phone this opens the share sheet &mdash; tap
   <b>Save Image</b> to put it in your camera roll, or send it straight to
   Instagram. On a computer it downloads a 1080&times;1350 PNG.</div>
+
+  <!-- ===== blurb writer (added 2026-12-08): writes the upcoming-matches post
+       text from the database, recent form and the weather. Runs on the
+       write-blurb Supabase edge function. ===== -->
+  <div id="blurbBox">
+    <label style="margin-top:34px">Write a blurb</label>
+    <div class="hint" style="margin-top:0">Writes the post text for upcoming games, using recent results, past meetings, the league table and the kick-off weather.</div>
+    <select id="blurbRange" style="margin-top:10px">
+      <option value="week">Next 7 days</option>
+      <option value="upcoming">The games on the Upcoming graphic</option>
+      <option value="game">Just the game picked at the top</option>
+      <option value="dates">Pick dates</option>
+    </select>
+    <div class="row" id="blurbDates" style="display:none;margin-top:8px">
+      <div><input type="date" id="blurbFrom"></div>
+      <div><input type="date" id="blurbTo"></div>
+    </div>
+    <input type="text" id="blurbNote" maxlength="300" style="margin-top:8px" placeholder="Anything to add? e.g. mention the Christmas raffle">
+    <button class="dl" id="blurbGo" type="button" style="margin-top:12px">Write blurb</button>
+    <div class="hint" id="blurbMsg" style="display:none"></div>
+    <div id="blurbOut" style="display:none">
+      <textarea id="blurbText" style="margin-top:12px;min-height:260px;font-family:system-ui,sans-serif;font-size:15px"></textarea>
+      <div class="row" style="margin-top:8px">
+        <div><button class="libBtn" id="blurbCopy" type="button" style="margin-top:0">Copy blurb</button></div>
+        <div><button class="libBtn" id="blurbAgain" type="button" style="margin-top:0">Try another</button></div>
+      </div>
+    </div>
+    <details id="blurbFactsWrap" style="display:none;margin-top:10px;color:#aeb7c1;font-size:15px">
+      <summary style="cursor:pointer">Facts it used</summary>
+      <pre id="blurbFacts" style="white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;margin-top:8px"></pre>
+      <button class="libBtn" id="blurbPrompt" type="button">Copy as a prompt for Claude</button>
+    </details>
+  </div>
 </div>
 
 <div class="stage">
@@ -2247,6 +2280,84 @@ loadFixtures();
     if(btns[j].getAttribute("data-state") === "matchday") btns[j].click();
   }
   place();
+})();
+</script>
+
+<!-- ===== blurb writer (added 2026-12-08) ===== -->
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const range=$('blurbRange'), go=$('blurbGo'), msg=$('blurbMsg'), out=$('blurbOut'),
+        text=$('blurbText'), factsWrap=$('blurbFactsWrap'), facts=$('blurbFacts');
+  let lastPrompt="";
+
+  const ukToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'});
+  const plus=(d,n)=>{const x=new Date(d+"T12:00:00Z"); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10);};
+  $('blurbFrom').value=ukToday(); $('blurbTo').value=plus(ukToday(),7);
+  range.onchange=()=>{ $('blurbDates').style.display = range.value==="dates" ? "flex" : "none"; };
+
+  function say(t,good){ msg.textContent=t; msg.style.color=good?"#7FDCA4":"#e0a96d"; msg.style.display=t?"block":"none"; }
+
+  /* which days and teams to ask about */
+  function ask(){
+    const v=range.value;
+    if(v==="game"){
+      const f=(sel.value!=="" && FIXTURES[sel.value]) ? FIXTURES[sel.value] : null;
+      if(!f) return null;
+      return {from:f[1], to:f[1], teams:[f[0]]};
+    }
+    if(v==="upcoming"){
+      const fs=["up1","up2","up3"].map(id=>$(id)).filter(s=>s && s.value!=="" && FIXTURES[s.value]).map(s=>FIXTURES[s.value]);
+      if(!fs.length) return null;
+      const days=fs.map(f=>f[1]).sort();
+      return {from:days[0], to:days[days.length-1], teams:[...new Set(fs.map(f=>f[0]))]};
+    }
+    if(v==="dates") return {from:$('blurbFrom').value, to:$('blurbTo').value};
+    return {from:ukToday(), to:plus(ukToday(),7)};
+  }
+
+  async function write(){
+    const a=ask();
+    if(!a){ say("Pick a game first."); return; }
+    const note=$('blurbNote').value.trim();
+    if(note) a.note=note;
+    go.disabled=true; go.textContent="Writing…"; say("Checking results, the table and the weather, then writing. Takes about 20 seconds.",true);
+    try{
+      const r=await fetch(SUPABASE_URL+"/functions/v1/write-blurb",{method:"POST",
+        headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify(a)});
+      const j=await r.json().catch(()=>({}));
+      lastPrompt=j.prompt||"";
+      facts.textContent=j.facts||"";
+      factsWrap.style.display=j.facts?"block":"none";
+      if(j.blurb){
+        text.value=j.blurb; out.style.display="block"; say("");
+      }else{
+        out.style.display="none";
+        const why={
+          no_matches: j.message || "No Tunley games in those dates.",
+          no_key: "The writer isn't switched on yet. Open “Facts it used” and copy the prompt into Claude.",
+          daily_limit: j.message,
+        }[j.reason] || j.message || j.error || "Something went wrong. Try again in a minute.";
+        say(why);
+      }
+    }catch(e){
+      say("Couldn't reach the blurb writer. Check your connection and try again.");
+    }finally{
+      go.disabled=false; go.textContent="Write blurb";
+    }
+  }
+
+  async function copy(t,btn,label){
+    try{ await navigator.clipboard.writeText(t); }
+    catch(e){ text.select(); document.execCommand && document.execCommand('copy'); }
+    btn.textContent="Copied"; setTimeout(()=>btn.textContent=label,1500);
+  }
+
+  go.onclick=write;
+  $('blurbAgain').onclick=write;
+  $('blurbCopy').onclick=e=>copy(text.value,e.target,"Copy blurb");
+  $('blurbPrompt').onclick=e=>copy(lastPrompt,e.target,"Copy as a prompt for Claude");
 })();
 </script>
 
