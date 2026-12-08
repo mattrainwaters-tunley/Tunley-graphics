@@ -265,7 +265,7 @@ Deno.serve(async (req) => {
   const facts = `Today is ${ukNice(new Date().toISOString())}.` +
     (updated ? ` League tables last updated ${ukNice(updated)}.` : '') +
     '\n\n' + blocks.join('\n\n');
-  const prompt = `${STYLE}\n\nWrite the blurb for these matches.${note ? `\nExtra request from the person asking: ${note}` : ''}\n\n${facts}`;
+  const prompt = `${STYLE}\n\nEverything you need is below, so there's no need to search or look anything up.\nWrite the blurb for these matches.${note ? `\nExtra request from the person asking: ${note}` : ''}\n\n${facts}`;
   const matches = upcoming.map((m) => ({ team: m.team, opponent: m.opponent, date: ukDay(m.match_date), time: ukTime(m.match_date), cup: isCup(m) }));
 
   const key = Deno.env.get('ANTHROPIC_API_KEY');
